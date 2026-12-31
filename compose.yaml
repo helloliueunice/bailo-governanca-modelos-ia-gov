@@ -2,7 +2,7 @@ name: bailo
 
 services:
   mongo:
-    image: mongodb/mongodb-community-server:8.3.11-ubi9@sha256:f1d79801f0d840b4dcb70d1f9aae7990da12cadfb6c1028568d4ff6c9416fddd
+    image: mongodb/mongodb-community-server:9.0.8-ubi9@sha256:13d091562e9a19ac696af8a8f8c6bc22a73ea86268f344935e557f9c07d0b127
     networks:
       internal:
     environment:
