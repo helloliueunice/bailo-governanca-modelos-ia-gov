@@ -1,0 +1,39 @@
+name: Validação PT-BR de governança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate PT-BR governance files
+        run: node scripts/validate-ptbr-governanca.mjs
+
+      - name: Run PT-BR schema and translation tests
+        run: |
+          npm --prefix ./backend/ exec -- vitest run --coverage.enabled=false test/scripts/fichaModeloGovernancaPublica.spec.ts
+          cd frontend && npx vitest run test/i18n/pt-BR.spec.ts

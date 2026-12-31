@@ -1,0 +1,349 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ficha de Modelo — Governança de IA na gestão pública brasileira",
+  "description": "Esquema em português do Brasil para registrar, revisar e acompanhar modelos de IA/ML em órgãos públicos, cobrindo finalidade pública, dados de treino, LGPD, avaliação de viés e risco, supervisão humana e revisão técnica.",
+  "type": "object",
+  "properties": {
+    "identificacao": {
+      "title": "Identificação",
+      "description": "Dados básicos do modelo e do órgão responsável.",
+      "type": "object",
+      "properties": {
+        "nomeModelo": {
+          "title": "Nome do modelo",
+          "description": "Nome pelo qual o modelo será identificado no órgão.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "requiredByModelStates": ["Desenvolvimento", "Revisão", "Produção"]
+        },
+        "orgaoResponsavel": {
+          "title": "Órgão ou entidade responsável",
+          "description": "Órgão da administração pública responsável pelo modelo.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "requiredByModelStates": ["Desenvolvimento", "Revisão", "Produção"]
+        },
+        "unidadeDemandante": {
+          "title": "Unidade demandante",
+          "description": "Área de negócio ou unidade que demanda o uso do modelo.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "versaoFicha": {
+          "title": "Versão desta ficha",
+          "description": "Versão da ficha de modelo, preferencialmente em formato semântico.",
+          "type": "string",
+          "maxLength": 50
+        },
+        "contatoGovernanca": {
+          "title": "Ponto focal de governança de IA",
+          "description": "Nome, cargo ou canal institucional do responsável pela governança do modelo.",
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": ["nomeModelo", "orgaoResponsavel"],
+      "additionalProperties": false
+    },
+    "finalidadePublica": {
+      "title": "Finalidade pública",
+      "description": "Descreve o problema público, o uso pretendido e os limites do modelo.",
+      "type": "object",
+      "properties": {
+        "problemaPublico": {
+          "title": "Qual problema público o modelo pretende apoiar?",
+          "description": "Explique o serviço, política ou processo administrativo relacionado.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "requiredByModelStates": ["Desenvolvimento", "Revisão", "Produção"]
+        },
+        "usoPretendido": {
+          "title": "Uso pretendido",
+          "description": "Como o modelo será usado na prática, por quem e em qual etapa do processo.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "publicoAfetado": {
+          "title": "Público afetado",
+          "description": "Cidadãos, servidores ou organizações que podem ser impactados pelas saídas do modelo.",
+          "type": "string",
+          "maxLength": 3000
+        },
+        "usosVedados": {
+          "title": "Usos vedados ou fora de escopo",
+          "description": "Situações em que o modelo não deve ser utilizado.",
+          "type": "string",
+          "maxLength": 3000,
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "decisaoAutomatizada": {
+          "title": "O modelo apoia decisão automatizada com efeito sobre pessoas?",
+          "description": "Indique se a saída do modelo pode produzir efeito jurídico ou impacto relevante sobre titulares de dados.",
+          "type": "boolean",
+          "requiredByModelStates": ["Revisão", "Produção"]
+        }
+      },
+      "required": ["problemaPublico"],
+      "additionalProperties": false
+    },
+    "dadosTreino": {
+      "title": "Dados de treino",
+      "description": "Origem, qualidade e limitações dos dados usados para treinar, validar ou ajustar o modelo.",
+      "type": "object",
+      "properties": {
+        "fichasDeDados": {
+          "title": "Fichas de dados relacionadas",
+          "description": "Vincule as fichas de dados cadastradas no Bailo que descrevem os conjuntos utilizados.",
+          "type": "array",
+          "widget": "dataCardSelector",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "origemDados": {
+          "title": "Origem dos dados",
+          "description": "Bases internas, dados abertos, convênios, fornecedores ou outras fontes.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "requiredByModelStates": ["Desenvolvimento", "Revisão", "Produção"]
+        },
+        "periodoDados": {
+          "title": "Período de referência dos dados",
+          "description": "Intervalo temporal coberto pelos dados de treino e avaliação.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "qualidadeDados": {
+          "title": "Qualidade e limitações dos dados",
+          "description": "Lacunas, vieses de coleta, representatividade e tratamentos realizados.",
+          "type": "string",
+          "maxLength": 5000,
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "dadosPessoais": {
+          "title": "Os dados de treino incluem dados pessoais?",
+          "type": "boolean",
+          "requiredByModelStates": ["Desenvolvimento", "Revisão", "Produção"]
+        }
+      },
+      "required": ["origemDados"],
+      "additionalProperties": false
+    },
+    "lgpd": {
+      "title": "LGPD e proteção de dados pessoais",
+      "description": "Registro das medidas de conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).",
+      "type": "object",
+      "properties": {
+        "trataDadosPessoais": {
+          "title": "O ciclo de vida do modelo trata dados pessoais?",
+          "type": "boolean",
+          "requiredByModelStates": ["Desenvolvimento", "Revisão", "Produção"]
+        },
+        "hipoteseLegal": {
+          "title": "Hipótese legal aplicável",
+          "description": "Base legal da LGPD que fundamenta o tratamento, quando houver dados pessoais.",
+          "type": "string",
+          "enum": [
+            "Não se aplica",
+            "Cumprimento de obrigação legal ou regulatória",
+            "Execução de políticas públicas",
+            "Estudos por órgão de pesquisa",
+            "Exercício regular de direitos",
+            "Consentimento",
+            "Legítimo interesse",
+            "Outra hipótese prevista na LGPD"
+          ]
+        },
+        "dadosSensiveis": {
+          "title": "Há tratamento de dados pessoais sensíveis?",
+          "type": "boolean"
+        },
+        "minimizacao": {
+          "title": "Medidas de minimização e necessidade",
+          "description": "Como o órgão limita o tratamento ao mínimo necessário para a finalidade pública.",
+          "type": "string",
+          "maxLength": 5000
+        },
+        "retencao": {
+          "title": "Prazo e critérios de retenção",
+          "description": "Por quanto tempo dados, artefatos e registros serão mantidos.",
+          "type": "string",
+          "maxLength": 2000
+        },
+        "ripd": {
+          "title": "Há Relatório de Impacto à Proteção de Dados Pessoais (RIPD)?",
+          "type": "boolean"
+        },
+        "encarregado": {
+          "title": "Encarregado ou canal de atendimento ao titular",
+          "description": "Como o titular pode exercer direitos previstos na LGPD.",
+          "type": "string",
+          "maxLength": 1000
+        },
+        "compartilhamento": {
+          "title": "Compartilhamento com outros órgãos ou operadores",
+          "description": "Informe se há transferência, operador contratado ou uso compartilhado de dados.",
+          "type": "string",
+          "maxLength": 3000
+        }
+      },
+      "required": ["trataDadosPessoais"],
+      "additionalProperties": false
+    },
+    "avaliacaoViesRisco": {
+      "title": "Avaliação de viés e risco",
+      "description": "Riscos técnicos, sociais e institucionais, incluindo discriminação e impactos desiguais.",
+      "type": "object",
+      "properties": {
+        "metricas": {
+          "type": "array",
+          "title": "Métricas de desempenho",
+          "widget": "metricsWidget",
+          "items": {
+            "type": "object",
+            "title": "",
+            "properties": {
+              "name": {
+                "title": "Nome da métrica",
+                "type": "string"
+              },
+              "value": {
+                "title": "Valor da métrica de desempenho",
+                "type": "number"
+              }
+            }
+          }
+        },
+        "avaliacaoVies": {
+          "title": "Avaliação de viés",
+          "description": "Descreva testes de equidade, grupos potencialmente afetados e resultados observados.",
+          "type": "string",
+          "maxLength": 5000,
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "riscosIdentificados": {
+          "title": "Riscos identificados",
+          "description": "Riscos de erro, discriminação, segurança, opacidade ou uso indevido.",
+          "type": "string",
+          "maxLength": 5000,
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "nivelRisco": {
+          "title": "Classificação de risco",
+          "type": "string",
+          "enum": ["Baixo", "Moderado", "Alto", "Excessivo"],
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "medidasMitigacao": {
+          "title": "Medidas de mitigação",
+          "description": "Controles adotados para reduzir os riscos identificados.",
+          "type": "string",
+          "maxLength": 5000
+        },
+        "limitacoesConhecidas": {
+          "title": "Limitações conhecidas",
+          "type": "string",
+          "maxLength": 5000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "supervisaoHumana": {
+      "title": "Supervisão humana",
+      "description": "Como pessoas responsáveis acompanham, contestam e intervêm nas saídas do modelo.",
+      "type": "object",
+      "properties": {
+        "haSupervisaoHumana": {
+          "title": "Há supervisão humana efetiva sobre as saídas do modelo?",
+          "type": "boolean",
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "papelSupervisor": {
+          "title": "Papel do supervisor humano",
+          "description": "Quem revisa as saídas, com qual autoridade e em quais situações.",
+          "type": "string",
+          "maxLength": 3000,
+          "requiredByModelStates": ["Revisão", "Produção"]
+        },
+        "possibilidadeContestacao": {
+          "title": "Como o cidadão ou servidor pode contestar uma decisão apoiada pelo modelo?",
+          "type": "string",
+          "maxLength": 3000
+        },
+        "procedimentoIntervencao": {
+          "title": "Procedimento de intervenção ou desligamento",
+          "description": "Como interromper o uso do modelo em caso de incidente ou desvio.",
+          "type": "string",
+          "maxLength": 3000
+        },
+        "monitoramentoContinuo": {
+          "title": "Plano de monitoramento contínuo",
+          "description": "Indicadores, periodicidade e responsáveis pelo acompanhamento após a implantação.",
+          "type": "string",
+          "maxLength": 3000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "revisaoTecnica": {
+      "title": "Revisão técnica",
+      "description": "Registro da revisão técnica, de segurança e de conformidade antes do uso em produção.",
+      "type": "object",
+      "properties": {
+        "revisaoTecnicaConcluida": {
+          "title": "A revisão técnica foi concluída?",
+          "type": "boolean",
+          "requiredByModelStates": ["Produção"]
+        },
+        "responsavelRevisao": {
+          "title": "Responsável pela revisão técnica",
+          "type": "string",
+          "maxLength": 300
+        },
+        "dataRevisao": {
+          "title": "Data da revisão técnica",
+          "type": "string",
+          "format": "date",
+          "requiredByModelStates": ["Produção"]
+        },
+        "ambienteExecucao": {
+          "title": "Ambiente de execução",
+          "description": "Infraestrutura, nuvem governamental, ambiente isolado ou outro arranjo autorizado.",
+          "type": "string",
+          "maxLength": 1000
+        },
+        "segurancaArtefatos": {
+          "title": "Controles de segurança dos artefatos",
+          "description": "Varredura de arquivos, imagens, dependências e controles de acesso.",
+          "type": "string",
+          "maxLength": 3000
+        },
+        "parecerRevisao": {
+          "title": "Parecer da revisão técnica",
+          "description": "Conclusão da revisão, pendências e condições para uso.",
+          "type": "string",
+          "maxLength": 5000,
+          "requiredByModelStates": ["Produção"]
+        },
+        "proximaRevisao": {
+          "title": "Data prevista para a próxima revisão",
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": ["identificacao", "finalidadePublica", "dadosTreino", "lgpd"],
+  "additionalProperties": false
+}

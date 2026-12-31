@@ -1,0 +1,131 @@
+# syntax=docker/dockerfile:1
+
+# For running a separate standalone instance of Bailo.
+# This is useful when testing cross-instance functionality, such as searching
+# for models in another instance.
+
+# Usage
+# Run your 1st instance of Bailo as per "Development Build" in README.md
+#       Access UI at http://localhost:8080/
+# Then run your 2nd instance using this file with
+#       docker build . -t second-bailo -f Dockerfile.standalone --build-context python=./lib/python
+#       docker run --rm -p 4318:8080 --network dev_internal --name second-bailo second-bailo:latest
+#       Access UI at http://localhost:4318/
+
+FROM chrislusf/seaweedfs:4.58@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168 AS seaweedfs-bin
+FROM registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c AS registry-bin
+FROM marlonb/mailcrab:v1.11.0@sha256:8bf94d06fdb9af0afac2532b37f36008655aae43562d8b60cf2478a3767adacb AS mailcrab-bin
+
+FROM ghcr.io/astral-sh/uv:python3.15-alpine@sha256:6de501ac125aa750217800807c65e68debd84eb14e421661b8972b119ec144bf AS sphinx-docs
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_PROJECT_ENVIRONMENT=/venv \
+    UV_COMPILE_BYTECODE=0 \
+    UV_LINK_MODE=copy \
+    PATH="/venv/bin:$PATH"
+RUN apk add --no-cache pandoc make
+WORKDIR /app/docs
+COPY --from=python pyproject.toml /app/python/
+COPY --from=python README.md /app/python/
+COPY --from=python src /app/python/src
+# `--no-install-project` skips bailo-docs itself which has no modules
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=backend/docs/uv.lock,target=uv.lock \
+    --mount=type=bind,source=backend/docs/pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-dev --no-install-project && \
+    uv pip install -e /app/python
+COPY backend/docs .
+RUN make html
+
+FROM node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS backend
+RUN apk add --no-cache libc6-compat ca-certificates
+WORKDIR /app
+COPY backend/package*.json ./
+RUN --mount=type=cache,target=/cache/npm npm ci --cache=/cache/npm
+COPY backend .
+RUN npm run build
+
+FROM node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS frontend
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN apk add --no-cache libc6-compat ca-certificates
+WORKDIR /app
+COPY frontend/package*.json ./
+RUN --mount=type=cache,target=/cache/npm npm ci --cache=/cache/npm
+COPY frontend .
+RUN npm run build
+
+FROM ubuntu:noble@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+ENV DEBIAN_FRONTEND=noninteractive
+# Cache packages with run cache, update system packages, install packages
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt \
+    rm -f /etc/apt/apt.conf.d/docker-clean; echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends git curl wget gnupg ca-certificates iproute2 nginx supervisor
+
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt \
+    curl -fsSL https://deb.nodesource.com/setup_26.x | bash - && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends nodejs
+
+VOLUME /seaweed-data
+COPY --from=seaweedfs-bin /usr/bin/weed /usr/local/bin/weed
+RUN mkdir -p /etc/seaweedfs /seaweed-data
+COPY infrastructure/seaweedfs/s3_config.json /etc/seaweedfs/s3_config.json
+
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt \
+    wget -qO - https://pgp.mongodb.com/server-8.0.asc | gpg --dearmor -o /etc/apt/trusted.gpg.d/mongodb-8.0.gpg && \
+    echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.2 multiverse" |  tee /etc/apt/sources.list.d/mongodb-org-8.2.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends mongodb-org && \
+    mkdir -m 777 -p /data/db
+
+COPY infrastructure/standalone/nginx.conf /etc/nginx/nginx.conf
+
+COPY --from=registry-bin /bin/registry /usr/local/bin/registry
+
+ENV REGISTRY_HTTP_TLS_CERTIFICATE=/app/backend/certs/cert.pem \
+    REGISTRY_HTTP_TLS_KEY=/app/backend/certs/key.pem \
+    REGISTRY_STORAGE_S3_ACCESSKEY=bailoadmin \
+    REGISTRY_STORAGE_S3_SECRETKEY=bailoadmin \
+    REGISTRY_AUTH=token \
+    REGISTRY_AUTH_TOKEN_REALM=http://localhost:3001/api/v1/registry_auth \
+    REGISTRY_AUTH_TOKEN_SERVICE=RegistryAuth \
+    REGISTRY_AUTH_TOKEN_ISSUER=RegistryIssuer \
+    REGISTRY_AUTH_TOKEN_ROOTCERTBUNDLE=/app/backend/certs/cert.pem
+
+COPY infrastructure/standalone/registry.conf /registry.conf
+
+COPY --from=mailcrab-bin /app/mailcrab /usr/local/bin/mailcrab
+
+COPY infrastructure/standalone/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+# Backend
+WORKDIR /app/backend
+COPY backend/package*.json ./
+COPY backend/certs/san.cnf ./
+RUN --mount=type=cache,target=/cache/npm npm ci --omit=dev --cache=/cache/npm
+
+RUN mkdir -p certs && openssl genrsa -out certs/key.pem 2048 && \
+    openssl req -new -x509 -key certs/key.pem -out certs/cert.pem -config ./san.cnf -extensions 'v3_req' -days 360
+
+COPY --from=sphinx-docs /app/docs/python-docs python-docs
+COPY --from=backend /app/config config
+COPY --from=backend /app/dist .
+COPY infrastructure/standalone/local.cjs config/local.cjs
+ENV NODE_ENV=production
+
+# Frontend
+WORKDIR /app/frontend
+COPY --from=frontend /app/next.config.mjs .
+COPY --from=frontend /app/package.json .
+COPY --from=frontend /app/.next/standalone ./
+COPY --from=frontend /app/.next/static ./.next/static
+COPY --from=frontend /app/public ./public
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0
+
+WORKDIR /
+
+EXPOSE 8080 8333 27017
+
+ENTRYPOINT ["/usr/bin/supervisord"]

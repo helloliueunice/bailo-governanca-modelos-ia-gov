@@ -1,0 +1,69 @@
+# Docker artefacts
+Dockerfile
+.dockerignore
+
+# Git artefacts
+.git
+.gitignore
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Coverage directory used by tools like istanbul
+coverage
+*.lcov
+
+# Dependency directories
+node_modules/
+
+# build / generate output
+dist
+docs/_build
+docs/python-docs
+docs/bailo_docs.egg-info
+
+# Python venv
+docs/backenddocsvenv
+docs/.venv
+
+# Byte-compiled / optimized / DLL files
+**/__pycache__/
+**/*.py[cod]
+**$py.class
+
+# Tests
+test
+**/__mocks__
+
+# Environment files
+.env*
+
+# Lint/format configs
+eslint.config.mjs
+.prettierrc.json
+.prettierignore
+lint-staged.config.js
+
+# Test config
+vitest.config.ts
+
+# TSConfig for eslint only
+tsconfig.eslint.json
+
+# Extras
+README.md
+
+# Statically built Swagger/OpenAPI spec
+openapi-specs/
+
+# Agents
+.agents/
+.claude/
+agent/
+skills-lock.json

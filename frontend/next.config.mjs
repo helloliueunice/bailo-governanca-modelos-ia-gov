@@ -1,0 +1,50 @@
+import bundleAnalyzer from '@next/bundle-analyzer'
+import nextMDX from '@next/mdx'
+
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === 'true',
+})
+
+const withMDX = nextMDX({
+  extension: /\.mdx?$/,
+  options: {
+    remarkPlugins: ['remark-frontmatter', 'remark-gfm'],
+    rehypePlugins: ['rehype-highlight', 'rehype-slug'],
+  },
+})
+
+const defaultBackend = 'http://backend:3001'
+const backend = process.env.BACKEND_SERVICE ?? defaultBackend
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  output: 'standalone',
+  transpilePackages: ['lodash-es'],
+
+  modularizeImports: {
+    '@mui/material': {
+      transform: '@mui/material/{{member}}',
+    },
+    '@mui/icons-material': {
+      transform: '@mui/icons-material/{{member}}',
+    },
+  },
+
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${backend}/api/:path*`,
+      },
+      {
+        source: '/docs/python/:path*',
+        destination: `${backend}/docs/python/:path*`,
+      },
+    ]
+  },
+
+  pageExtensions: ['tsx', 'mdx'],
+}
+
+export default withBundleAnalyzer(withMDX(nextConfig))

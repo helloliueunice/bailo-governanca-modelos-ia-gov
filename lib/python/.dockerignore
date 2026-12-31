@@ -1,0 +1,53 @@
+# Docker/Git
+Dockerfile
+.dockerignore
+.git
+.gitignore
+
+# Byte-compiled / optimised / DLL files
+**/__pycache__/
+**/*.py[cod]
+**$py.class
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+.installed.cfg
+
+# Virtual environments
+*env/
+*ENV/
+libpythonvenv/
+.venv/
+
+# Testing
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+*.lcov
+
+# IDE
+.vscode/
+
+# resnet artefact from notebooks
+resnet50_weights.pth
+
+# Environment files
+.env*
+
+# MLFlow
+mlartifacts/
+mlruns/
+
+# Misc
+CHANGELOG.md
+
+# Agents
+.agents/
+.claude/
+agent/
+skills-lock.json

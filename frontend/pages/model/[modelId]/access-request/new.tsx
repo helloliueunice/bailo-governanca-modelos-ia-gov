@@ -1,0 +1,129 @@
+import dayjs from '@dayjs'
+import { Typography } from '@mui/material'
+import { postAccessRequest } from 'actions/accessRequest'
+import { useGetModel } from 'actions/entry'
+import { useGetSchema } from 'actions/schema'
+import { useRouter } from 'next/router'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import CurrentUserContext from 'src/contexts/currentUserContext'
+import MultipleErrorWrapper from 'src/errors/MultipleErrorWrapper'
+import SchemaFormPage from 'src/schemas/SchemaFormPage'
+import { type SplitSchemaNoRender } from 'types/types'
+import { getErrorMessage } from 'utils/fetcher'
+import { getStepsData, getStepsFromSchema, setStepValidate, validateForm } from 'utils/formUtils'
+
+export default function NewAccessRequest() {
+  const router = useRouter()
+
+  const { modelId, schemaId }: { modelId?: string; schemaId?: string } = router.query
+  const { entry: model, isEntryLoading: isModelLoading, isEntryError: isModelError } = useGetModel(modelId)
+  const { schema, isSchemaLoading, isSchemaError } = useGetSchema(schemaId || '')
+  const currentUser = useContext(CurrentUserContext)
+
+  const [splitSchema, setSplitSchema] = useState<SplitSchemaNoRender>({ reference: '', steps: [] })
+  const [submissionErrorText, setSubmissionErrorText] = useState('')
+  const [submitButtonLoading, setSubmitButtonLoading] = useState(false)
+  const [formValidationErrorState, setFormValidationErrorState] = useState(false)
+
+  const isLoading = useMemo(() => isSchemaLoading || isModelLoading, [isModelLoading, isSchemaLoading])
+
+  useEffect(() => {
+    if (!model || !schema) {
+      return
+    }
+
+    const defaultState = {
+      overview: {
+        entities: [`user:${currentUser.dn}`],
+        endDate: dayjs(new Date()).format('YYYY-MM-DD').toString(),
+      },
+    }
+    const steps = getStepsFromSchema(schema, {}, [], defaultState)
+    for (const step of steps) {
+      step.steps = steps
+    }
+
+    setSplitSchema({ reference: schema.id, steps })
+  }, [schema, model, currentUser])
+
+  // Picking a different schema starts a new form, so stop highlighting errors until it is submitted
+  useEffect(() => {
+    setFormValidationErrorState(false)
+  }, [schemaId])
+
+  async function onSubmit() {
+    setSubmissionErrorText('')
+    setSubmitButtonLoading(true)
+    setFormValidationErrorState(false)
+
+    if (!modelId || !schemaId) {
+      setSubmissionErrorText(`Please wait until the page has finished loading before attempting to submit.`)
+      setSubmitButtonLoading(false)
+      return
+    }
+
+    for (const step of splitSchema.steps) {
+      // The user has tried to submit, so let's enable schema validation for each page
+      setStepValidate(splitSchema, setSplitSchema, step, true)
+    }
+
+    for (const step of splitSchema.steps) {
+      const isValid = validateForm(step)
+
+      if (!isValid) {
+        setSubmissionErrorText('Please make sure that all sections have been completed.')
+        setSubmitButtonLoading(false)
+        setFormValidationErrorState(true)
+        return
+      }
+    }
+
+    const data = getStepsData(splitSchema, true)
+
+    if (data.overview.entities.length === 0) {
+      setSubmissionErrorText('You must add at least one contact to this access request.')
+      setSubmitButtonLoading(false)
+      return
+    }
+    const res = await postAccessRequest(modelId, schemaId, data)
+
+    if (!res.ok) {
+      setSubmissionErrorText(await getErrorMessage(res))
+      setSubmitButtonLoading(false)
+      return
+    }
+
+    const body = await res.json()
+    router.push(`/model/${modelId}/access-request/${body.accessRequest.id}`)
+  }
+
+  const error = MultipleErrorWrapper(`Unable to load access request page`, {
+    isModelError,
+    isSchemaError,
+  })
+  if (error) {
+    return error
+  }
+
+  const noModelCard = !model || !model.card
+
+  return (
+    <SchemaFormPage
+      title='Access Request'
+      isLoading={isLoading}
+      splitSchema={splitSchema}
+      setSplitSchema={setSplitSchema}
+      backHref={`/model/${modelId}/access-request/schema`}
+      backLabel='Select a different schema'
+      onSubmit={onSubmit}
+      submitButtonLoading={submitButtonLoading}
+      formValidationErrorState={formValidationErrorState}
+      errorText={submissionErrorText}
+      hideForm={noModelCard}
+    >
+      {noModelCard && (
+        <Typography>Access requests can not be requested if a schema is not set for this model.</Typography>
+      )}
+    </SchemaFormPage>
+  )
+}

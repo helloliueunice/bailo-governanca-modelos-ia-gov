@@ -1,0 +1,132 @@
+name: Python Unit Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Restrict PR execution to files that affect this workflow to reduce CI runtime and GitHub Actions consumption
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            relevant:
+              - 'lib/python/**'
+              - '.github/workflows/python.yml'
+              - '.pre-commit-config.yaml'
+              - 'ruff.toml'
+
+  python_static_checks:
+    needs: changes
+    if: github.ref == 'refs/heads/main' || needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.15"
+          enable-cache: true
+          cache-dependency-glob: lib/python/uv.lock
+
+      - name: Install dependencies
+        working-directory: lib/python
+        run: uv sync --group test --locked
+
+      # ruff version comes from the pre-commit hook rev, so local hooks and CI cannot drift
+      - name: Check formatting
+        run: uv run --project lib/python --no-sync pre-commit run ruff-format --all-files --show-diff-on-failure
+
+      - name: Check linting
+        run: uv run --project lib/python --no-sync pre-commit run ruff-check --all-files --show-diff-on-failure
+
+      - name: Build distribution
+        working-directory: lib/python
+        run: uv build
+
+
+  python_test:
+    needs: [changes, python_static_checks]
+    if: github.ref == 'refs/heads/main' || needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: lib/python/uv.lock
+
+      - name: Install dependencies
+        working-directory: lib/python
+        run: uv sync --extra mlflow --group test --locked
+
+      # Pytest
+      - name: Run basic testing
+        working-directory: lib/python
+        run: uv run pytest
+        env:
+          PYTEST_RUN_PATH: "lib/python"
+
+  # Floors in pyproject.toml are what pip users of `bailo` can resolve to, so test them on the oldest Python version
+  python_test_lowest:
+    needs: [changes, python_static_checks]
+    if: github.ref == 'refs/heads/main' || needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.11"
+          # Lowest versions differ from the lock so keep them out of the shared cache
+          enable-cache: false
+
+      # Not `--locked` to re-resolve to the lowest direct versions
+      - name: Install lowest dependencies
+        working-directory: lib/python
+        run: uv sync --resolution lowest-direct --extra mlflow --group test
+
+      - name: Run basic testing
+        working-directory: lib/python
+        run: uv run --no-sync pytest
+        env:
+          PYTEST_RUN_PATH: "lib/python"
+
+  # Gate job for branch protection: always runs so the required check is never left pending when the matrix is skipped
+  python_test_result:
+    if: always()
+    needs: [changes, python_test, python_test_lowest]
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+        if: >-
+          needs.python_test.result == 'failure'
+          || needs.python_test_lowest.result == 'failure'
+          || (needs.changes.outputs.relevant == 'true' && needs.python_test.result != 'success')
+          || (needs.changes.outputs.relevant == 'true' && needs.python_test_lowest.result != 'success')

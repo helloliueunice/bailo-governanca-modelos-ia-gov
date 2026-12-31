@@ -1,0 +1,79 @@
+name: ArtefactScan Python REST API Unit Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Restrict PR execution to files that affect this workflow to reduce CI runtime and GitHub Actions consumption
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            relevant:
+              - 'lib/artefactscan_api/**'
+              - '.github/workflows/artefactscan.yml'
+
+  artefactscan_build:
+    needs: changes
+    if: github.ref == 'refs/heads/main' || needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12']
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          cache-dependency-glob: lib/artefactscan_api/uv.lock
+
+      - name: Install dependencies
+        working-directory: lib/artefactscan_api
+        run: uv sync --group dev --locked
+
+      - name: Build distribution
+        working-directory: lib/artefactscan_api
+        run: uv build
+
+      - name: Run basic tests
+        working-directory: lib/artefactscan_api
+        run: uv run pytest
+        env:
+          PYTEST_RUN_PATH: "lib/artefactscan_api"
+
+      - name: Run integration tests
+        working-directory: lib/artefactscan_api
+        run: uv run pytest -m integration
+        env:
+          PYTEST_RUN_PATH: "lib/artefactscan_api"
+
+  # Gate job for branch protection: always runs so the required check is never left pending when the matrix is skipped
+  artefactscan_build_result:
+    if: always()
+    needs: [changes, artefactscan_build]
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+        if: >-
+          needs.artefactscan_build.result == 'failure'
+          || (needs.changes.outputs.relevant == 'true' && needs.artefactscan_build.result != 'success')

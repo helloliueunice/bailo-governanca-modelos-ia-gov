@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > artefactscanning > putImageScan > 200 > ok 1`] = `{}`;
+
+exports[`routes > artefactscanning > putImageScan > audit > expected call 1`] = `"Nulla temporibus audeo civis spargo desidero."`;
+
+exports[`routes > artefactscanning > putImageScan > audit > expected call 2`] = `
+{
+  "name": "Cupiditate avarus exercitationem tristis.",
+  "repository": "Nulla temporibus audeo civis spargo desidero.",
+  "tag": "Vita currus desparatus dolore.",
+}
+`;
+
+exports[`routes > internal > registry > events > 200 > ok 1`] = `""`;

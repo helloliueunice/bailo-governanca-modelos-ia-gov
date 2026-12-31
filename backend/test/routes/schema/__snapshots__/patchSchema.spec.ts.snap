@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > schema > patchSchema > audit > expected call 1`] = `
+{
+  "active": false,
+  "description": "Test schema description",
+  "hidden": false,
+  "name": "Test Schema",
+  "reviewRoles": [
+    "reviewer",
+  ],
+}
+`;
+
+exports[`routes > schema > patchSchema > successfully updates the schema 1`] = `
+{
+  "schema": {
+    "active": false,
+    "description": "Test schema description",
+    "hidden": false,
+    "name": "Test Schema",
+    "reviewRoles": [
+      "reviewer",
+    ],
+  },
+}
+`;
+
+exports[`routes > schema > patchSchema > throws 400 when trying to update id property 1`] = `
+{
+  "error": {
+    "context": {
+      "errors": [
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "id",
+          ],
+          "message": "Unrecognized key: "id"",
+          "path": [
+            "body",
+          ],
+        },
+      ],
+    },
+    "message": "Path: body - Message: Unrecognized key: "id"",
+    "name": "Bailo Error",
+  },
+}
+`;

@@ -1,0 +1,40 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > model > patchModel > 200 > ok 1`] = `
+{
+  "model": {
+    "_id": "test",
+  },
+}
+`;
+
+exports[`routes > model > patchModel > 400 > bad visibility 1`] = `
+{
+  "error": {
+    "context": {
+      "errors": [
+        {
+          "code": "invalid_value",
+          "message": "Invalid option: expected one of "private"|"public"",
+          "path": [
+            "body",
+            "visibility",
+          ],
+          "values": [
+            "private",
+            "public",
+          ],
+        },
+      ],
+    },
+    "message": "Path: body.visibility - Message: Invalid option: expected one of "private"|"public"",
+    "name": "Bailo Error",
+  },
+}
+`;
+
+exports[`routes > model > patchModel > audit > expected call 1`] = `
+{
+  "_id": "test",
+}
+`;

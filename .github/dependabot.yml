@@ -1,0 +1,322 @@
+version: 2
+updates:
+  # Root package.json (workspaces orchestrator)
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    versioning-strategy: increase
+    open-pull-requests-limit: 25
+
+  # Frontend
+  - package-ecosystem: 'npm'
+    directory: '/frontend'
+    schedule:
+      interval: 'monthly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    versioning-strategy: increase
+    open-pull-requests-limit: 25
+    groups:
+      react-stack:
+        patterns:
+          - react
+          - react-dom
+          - next
+          - next-router-mock
+          - '@next/*'
+          - '@mdx-js/*'
+          - '@vitejs/plugin-react'
+      mui-stack:
+        patterns:
+          - '@mui/*'
+          - '@emotion/*'
+          - notistack
+      eslint-stack:
+        patterns:
+          - eslint
+          - eslint-*
+          - '@eslint/*'
+          - '@typescript-eslint/*'
+      testing-stack:
+        patterns:
+          - vitest
+          - '@testing-library/*'
+          - cypress
+          - cypress-axe
+          - axe-core
+          - jsdom
+      rjsf-stack:
+        patterns:
+          - '@rjsf/*'
+      markdown-stack:
+        patterns:
+          - markdown-*
+          - remark-*
+          - rehype-*
+          - '@uiw/react-markdown-preview'
+          - '@uiw/react-md-editor'
+      types-stack:
+        patterns:
+          - '@types/*'
+      aws-sdk-stack:
+        patterns:
+          - '@aws-sdk/*'
+          - '@smithy/*'
+
+  # Backend
+  - package-ecosystem: 'npm'
+    directory: '/backend'
+    schedule:
+      interval: 'monthly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    versioning-strategy: increase
+    open-pull-requests-limit: 25
+    groups:
+      aws-sdk-stack:
+        patterns:
+          - '@aws-sdk/*'
+          - '@smithy/*'
+      opentelemetry-stack:
+        patterns:
+          - '@opentelemetry/*'
+      eslint-stack:
+        patterns:
+          - eslint
+          - eslint-*
+          - '@eslint/*'
+          - '@typescript-eslint/*'
+          - typescript-eslint
+      testing-stack:
+        patterns:
+          - vitest
+          - '@vitest/*'
+          - supertest
+          - zod-schema-faker
+      mongoose-stack:
+        patterns:
+          - mongoose
+          - mongodb
+          - connect-mongo
+          - '@agendajs/mongo-backend'
+          - agenda
+      logging-stack:
+        patterns:
+          - pino
+          - pino-*
+      express-stack:
+        patterns:
+          - express
+          - express-rate-limit
+          - express-session
+          - body-parser
+          - helmet
+      validation-stack:
+        patterns:
+          - zod
+          - zod-error
+          - '@asteasolutions/zod-to-openapi'
+      types-stack:
+        patterns:
+          - '@types/*'
+      vite-stack:
+        patterns:
+          - vite
+          - vite-tsconfig-paths
+
+  # Landing page
+  - package-ecosystem: 'npm'
+    directory: '/lib/landing'
+    schedule:
+      interval: 'monthly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    versioning-strategy: increase
+    open-pull-requests-limit: 25
+    groups:
+      react-stack:
+        patterns:
+          - react
+          - react-dom
+          - next
+          - '@next/*'
+          - '@mdx-js/*'
+      mui-stack:
+        patterns:
+          - '@mui/*'
+          - '@emotion/*'
+          - styled-components
+      eslint-stack:
+        patterns:
+          - eslint
+          - eslint-*
+      markdown-stack:
+        patterns:
+          - remark-*
+          - rehype-*
+      types-stack:
+        patterns:
+          - '@types/*'
+
+  # Docker images
+  - package-ecosystem: 'docker'
+    directories:
+      - '/'
+      - '/backend'
+      - '/frontend'
+      - '/lib/artefactscan_api'
+      # Digest-pinned `image:` strings in the chart values
+      - '/infrastructure/helm/bailo'
+    schedule:
+      interval: 'weekly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    groups:
+      node-images:
+        patterns:
+          - node
+      python-images:
+        patterns:
+          - python
+      mailcrab-images:
+        patterns:
+          - marlonb/mailcrab
+
+  # Docker Compose
+  - package-ecosystem: 'docker-compose'
+    directories:
+      - '/'
+    schedule:
+      interval: 'weekly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+
+  # Helm
+  - package-ecosystem: 'helm'
+    directories:
+      - '/infrastructure/helm/bailo'
+    schedule:
+      interval: 'weekly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+      # The Helm updater cannot bump digest-pinned images (`repo:tag@sha256:...`), so this entry only updates
+      # charts. The `docker` entry above updates every image in `values.yaml` instead.
+      - dependency-name: 'marlonb/mailcrab'
+      - dependency-name: 'clamav/clamav'
+      - dependency-name: 'bitnamilegacy/*'
+
+  # Python (uv) - security updates only. `open-pull-requests-limit: 0` disables version updates,
+  # but security updates still use this entry's settings. A vulnerable direct dependency has its
+  # pyproject.toml floor raised; a vulnerable transitive dependency changes only uv.lock.
+  # Dependabot relocks itself, so each PR keeps both files in sync.
+  - package-ecosystem: 'uv'
+    directories:
+      - '/lib/python'
+      - '/backend/docs'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 0
+    # Raise the floor past the vulnerable version so `bailo` consumers cannot resolve to it.
+    # Not `lockfile-only`, which blocks transitive security updates (dependabot-core#16449).
+    versioning-strategy: increase
+    groups:
+      fastapi-security:
+        applies-to: security-updates
+        patterns:
+          - fastapi
+          - starlette
+      pydantic-security:
+        applies-to: security-updates
+        patterns:
+          - pydantic
+          - pydantic-core
+          - pydantic-settings
+      sphinx-security:
+        applies-to: security-updates
+        patterns:
+          - sphinx
+          - sphinx-*
+          - sphinxcontrib-*
+      pytest-security:
+        applies-to: security-updates
+        patterns:
+          - pytest
+          - pytest-*
+
+  # Python (uv) - artefactscan API ships as a Docker image, so track the latest direct dependencies
+  - package-ecosystem: 'uv'
+    directory: '/lib/artefactscan_api'
+    schedule:
+      interval: 'weekly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    versioning-strategy: increase
+    allow:
+      - dependency-type: 'direct'
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    groups:
+      pytest:
+        patterns:
+          - pytest
+          - pytest-*
+      fastapi-security:
+        applies-to: security-updates
+        patterns:
+          - fastapi
+          - starlette
+      pydantic-security:
+        applies-to: security-updates
+        patterns:
+          - pydantic
+          - pydantic-core
+          - pydantic-settings
+
+  # pre-commit hooks (run locally via husky)
+  - package-ecosystem: 'pre-commit'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    cooldown:
+      default-days: 7
+
+  # GitHub Actions
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    # Skip routine patch bumps. Security updates are unaffected by `update-types`.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-patch']
+    open-pull-requests-limit: 12
+    groups:
+      github-actions:
+        patterns:
+          - actions/*
+          - github/*
+          - docker/*

@@ -1,0 +1,351 @@
+import AcUnitIcon from '@mui/icons-material/AcUnit'
+import Add from '@mui/icons-material/Add'
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp'
+import LogoutIcon from '@mui/icons-material/Logout'
+import MenuIcon from '@mui/icons-material/Menu'
+import Person from '@mui/icons-material/Person'
+import Settings from '@mui/icons-material/Settings'
+import SettingsSuggestTwoToneIcon from '@mui/icons-material/SettingsSuggestTwoTone'
+import {
+  Box,
+  Button,
+  IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Stack,
+  Toolbar,
+  Tooltip,
+} from '@mui/material'
+import MuiAppBar, { type AppBarProps as MuiAppBarProps } from '@mui/material/AppBar'
+import { alpha, styled, useTheme } from '@mui/material/styles'
+import { visuallyHidden } from '@mui/utils'
+import Image from 'next/image'
+import { useRouter } from 'next/router'
+import { type CSSProperties, type MouseEvent, useContext, useMemo, useState } from 'react'
+import UserDisplay from 'src/common/UserDisplay'
+import UiConfigContext from 'src/contexts/uiConfigContext'
+import DocsSearch from 'src/docs/DocsSearch'
+import DocsSearchDialog from 'src/docs/DocsSearchDialog'
+import { t } from 'src/i18n'
+import { getSnowEnabled, saveSnowEnabled } from 'src/storage/userPreferences'
+import ChristmasLights from 'src/wrapper/ChristmasLights'
+import Snowfall from 'src/wrapper/Snowfall'
+
+import bailoLogo from '../../public/logo-horizontal-light.png'
+import { type UserV3 } from '../../types/types'
+import ExpandableButton from '../common/ExpandableButton'
+import Link from '../Link'
+
+export type TopNavigationProps = {
+  toggleDrawer: () => void
+  pageTopStyling?: CSSProperties
+  currentUser: UserV3
+}
+
+interface AppBarProps extends MuiAppBarProps {
+  open?: boolean
+}
+
+const AppBar = styled(MuiAppBar, {
+  shouldForwardProp: (prop) => prop !== 'open',
+})<AppBarProps>(({ theme }) => ({
+  zIndex: theme.zIndex.drawer + 1,
+  transition: theme.transitions.create(['width', 'margin-left'], {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  variants: [
+    {
+      props: ({ open }) => open,
+      style: {
+        transition: theme.transitions.create(['width', 'margin-left'], {
+          easing: theme.transitions.easing.sharp,
+          duration: theme.transitions.duration.enteringScreen,
+        }),
+      },
+    },
+  ],
+}))
+
+export default function TopNavigation({ toggleDrawer, pageTopStyling = {}, currentUser }: TopNavigationProps) {
+  const [userMenuAnchorEl, setUserMenuAnchorEl] = useState<HTMLButtonElement | null>(null)
+  const [docsSearchOpen, setDocsSearchOpen] = useState(false)
+  const [snowEnabled, setSnowEnabled] = useState(() => typeof window !== 'undefined' && getSnowEnabled())
+
+  const actionOpen = useMemo(() => !!userMenuAnchorEl, [userMenuAnchorEl])
+
+  const router = useRouter()
+  const theme = useTheme()
+  const uiConfig = useContext(UiConfigContext)
+  const today = new Date()
+  const month = today.getMonth()
+  const showChristmas =
+    uiConfig.christmas.enabled && ((month === 11 && today.getDate() >= 1) || (month === 0 && today.getDate() <= 5))
+
+  const handleUserMenuClicked = (event: MouseEvent<HTMLButtonElement>) => {
+    setUserMenuAnchorEl(event.currentTarget)
+  }
+
+  const handleCreateEntryClick = () => {
+    router.push('/entry/new')
+  }
+
+  const handleMenuClose = () => {
+    setUserMenuAnchorEl(null)
+  }
+
+  const handleSnowToggle = () => {
+    saveSnowEnabled(!snowEnabled)
+    setSnowEnabled(!snowEnabled)
+  }
+
+  const snowToggleButton = (
+    <Tooltip title={snowEnabled ? 'Desligar neve' : 'Ligar neve'}>
+      <IconButton
+        onClick={handleSnowToggle}
+        aria-label={snowEnabled ? 'Desligar neve' : 'Ligar neve'}
+        aria-pressed={snowEnabled}
+        data-test='snowToggleButton'
+        sx={{
+          color: snowEnabled ? 'white' : alpha(theme.palette.common.white, 0.55),
+          backgroundColor: alpha(theme.palette.common.white, snowEnabled ? 0.3 : 0.08),
+          '&:hover, &:focus': {
+            backgroundColor: alpha(theme.palette.common.white, 0.25),
+          },
+          height: 'max-content',
+        }}
+      >
+        <AcUnitIcon />
+      </IconButton>
+    </Tooltip>
+  )
+
+  return (
+    <AppBar
+      position='fixed'
+      data-test='appBar'
+      sx={(theme) => ({
+        ...pageTopStyling,
+        top: 'unset',
+        ...theme.applyStyles('light', {
+          background: `linear-gradient(276deg, ${theme.palette.secondary.main} 0%, ${theme.palette.primary.main} 100%)`,
+        }),
+        ...theme.applyStyles('dark', {
+          background: theme.palette.container.dark,
+        }),
+      })}
+    >
+      <Toolbar
+        sx={{
+          pr: '24px', // keep right padding when drawer closed
+        }}
+      >
+        <Stack
+          direction='row'
+          spacing={2}
+          sx={{
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
+          <Box sx={{ display: { xs: 'flex', sm: 'none' }, width: '100%' }}>
+            <Stack
+              direction='row'
+              sx={{
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                width: '100%',
+              }}
+            >
+              <Stack direction='row'>
+                <IconButton onClick={toggleDrawer}>
+                  <MenuIcon sx={{ color: theme.palette.topNavigation.main }} />
+                </IconButton>
+                <Link
+                  href='/'
+                  color='inherit'
+                  underline='none'
+                  style={{ color: 'inherit', textDecoration: 'inherit', cursor: 'pointer' }}
+                >
+                  <Stack
+                    sx={{
+                      justifyContent: 'center',
+                      alignItems: 'left',
+                    }}
+                  >
+                    <Image src={bailoLogo} alt='logotipo do Bailo' width={142} height={60} />
+                  </Stack>
+                </Link>
+              </Stack>
+              <Stack direction='row' sx={{ alignItems: 'center' }} spacing={1}>
+                <DocsSearch renderDialog={false} onOpen={() => setDocsSearchOpen(true)} />
+                <Tooltip title='Criar um novo modelo ou ficha de dados'>
+                  <IconButton
+                    onClick={handleCreateEntryClick}
+                    sx={{
+                      color: 'white',
+                      backgroundColor: alpha(theme.palette.common.white, 0.15),
+                      '&:hover, &:focus': {
+                        backgroundColor: alpha(theme.palette.common.white, 0.25),
+                      },
+                      textTransform: 'capitalize',
+                      height: 'max-content',
+                    }}
+                  >
+                    <Add />
+                  </IconButton>
+                </Tooltip>
+                {showChristmas && snowToggleButton}
+                <Tooltip title='Configurações do usuário'>
+                  <IconButton
+                    sx={{
+                      color: 'white',
+                      backgroundColor: alpha(theme.palette.common.white, 0.15),
+                      '&:hover, &:focus': {
+                        backgroundColor: alpha(theme.palette.common.white, 0.25),
+                      },
+                      textTransform: 'capitalize',
+                      height: 'max-content',
+                    }}
+                    onClick={handleUserMenuClicked}
+                    data-test='userMenuButton'
+                    aria-label='Botão do menu do usuário'
+                  >
+                    <Person />
+                  </IconButton>
+                </Tooltip>
+                <Menu
+                  disableScrollLock
+                  anchorEl={userMenuAnchorEl}
+                  open={actionOpen}
+                  onClose={handleMenuClose}
+                  role='menu'
+                >
+                  <MenuItem component='a' data-test='settingsLink' role='menuitem' href='/settings'>
+                    <ListItemIcon>
+                      <Settings fontSize='small' />
+                    </ListItemIcon>
+                    <ListItemText>{t('settings')}</ListItemText>
+                  </MenuItem>
+                  {uiConfig.syOps.enabled && (
+                    <MenuItem component='a' href={uiConfig.syOps.href} data-test='syOpsLink' role='menuitem'>
+                      <ListItemIcon>
+                        <SettingsSuggestTwoToneIcon fontSize='small' />
+                      </ListItemIcon>
+                      <ListItemText>{t('syOps')}</ListItemText>
+                    </MenuItem>
+                  )}
+                  <MenuItem component='a' href='/api/logout' data-test='logoutLink' role='menuitem'>
+                    <ListItemIcon>
+                      <LogoutIcon fontSize='small' />
+                    </ListItemIcon>
+                    <ListItemText>{t('signOut')}</ListItemText>
+                  </MenuItem>
+                </Menu>
+              </Stack>
+            </Stack>
+          </Box>
+          <Box sx={{ display: { xs: 'none', sm: 'flex' }, width: '100%' }}>
+            <Stack
+              direction='row'
+              sx={{
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                width: '100%',
+              }}
+            >
+              <Link
+                href='/'
+                color='inherit'
+                underline='none'
+                style={{ color: 'inherit', textDecoration: 'inherit', cursor: 'pointer' }}
+              >
+                <Stack
+                  sx={{
+                    justifyContent: 'center',
+                    alignItems: 'left',
+                  }}
+                >
+                  <Image src={bailoLogo} alt='logotipo do Bailo' width={142} height={60} />
+                </Stack>
+              </Link>
+              <Stack
+                direction='row'
+                spacing={1}
+                sx={{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <ExpandableButton
+                  label={t('create')}
+                  icon={<Add />}
+                  onClick={handleCreateEntryClick}
+                  ariaLabel='Criar uma nova ficha de dados ou modelo'
+                  height='40px'
+                />
+                {showChristmas && snowToggleButton}
+                <DocsSearch renderDialog={false} onOpen={() => setDocsSearchOpen(true)} />
+                <Button
+                  startIcon={<Person />}
+                  endIcon={actionOpen ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
+                  sx={{
+                    color: 'white',
+                    backgroundColor: alpha(theme.palette.common.white, 0.15),
+                    '&:hover, &:focus': {
+                      backgroundColor: alpha(theme.palette.common.white, 0.25),
+                    },
+                    textTransform: 'capitalize',
+                  }}
+                  onClick={handleUserMenuClicked}
+                  data-test='userMenuButton'
+                  aria-describedby='user-menu-button-description'
+                >
+                  <UserDisplay dn={currentUser.dn} hidePopover />
+                  <Box component='span' id='user-menu-button-description' sx={visuallyHidden}>
+                    botão do menu do usuário
+                  </Box>
+                </Button>
+                <Menu
+                  disableScrollLock
+                  anchorEl={userMenuAnchorEl}
+                  open={actionOpen}
+                  onClose={handleMenuClose}
+                  role='menu'
+                >
+                  <MenuItem component='a' data-test='settingsLink' role='menuitem' href='/settings'>
+                    <ListItemIcon>
+                      <Settings fontSize='small' />
+                    </ListItemIcon>
+                    <ListItemText>{t('settings')}</ListItemText>
+                  </MenuItem>
+                  {uiConfig.syOps.enabled && (
+                    <MenuItem component='a' href={uiConfig.syOps.href} data-test='syOpsLink' role='menuitem'>
+                      <ListItemIcon>
+                        <SettingsSuggestTwoToneIcon fontSize='small' />
+                      </ListItemIcon>
+                      <ListItemText>{t('syOps')}</ListItemText>
+                    </MenuItem>
+                  )}
+                  <MenuItem component='a' href='/api/logout' data-test='logoutLink' role='menuitem'>
+                    <ListItemIcon>
+                      <LogoutIcon fontSize='small' />
+                    </ListItemIcon>
+                    <ListItemText>{t('signOut')}</ListItemText>
+                  </MenuItem>
+                </Menu>
+              </Stack>
+            </Stack>
+          </Box>
+        </Stack>
+      </Toolbar>
+      <DocsSearchDialog open={docsSearchOpen} onClose={() => setDocsSearchOpen(false)} />
+      {showChristmas && snowEnabled && <ChristmasLights />}
+      {showChristmas && snowEnabled && <Snowfall />}
+    </AppBar>
+  )
+}

@@ -1,0 +1,34 @@
+name: Auto Reject Untrusted PRs
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Upstream GCHQ closes pull requests from non-collaborators. This adaptation
+    # accepts pull requests in this repository, so the job is intentionally a no-op.
+    if: github.repository == 'gchq/Bailo'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Close PRs from non-collaborators
+        if: >-
+          ${{
+            !(
+              github.event.pull_request.user.login == 'dependabot[bot]' &&
+              github.event.pull_request.user.type == 'Bot'
+            ) &&
+            !contains(
+              fromJSON('["COLLABORATOR","MEMBER","OWNER"]'),
+              github.event.pull_request.author_association
+            )
+          }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr close "$PR" --repo "$GITHUB_REPOSITORY" \
+          --comment "Thank you for your contribution - unfortunately this repository only accepts pull requests from organisation members or approved outside collaborators. Due to that, this pull request has been closed automatically."

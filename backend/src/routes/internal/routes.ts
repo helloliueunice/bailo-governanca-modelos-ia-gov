@@ -1,0 +1,13 @@
+import express, { Router } from 'express'
+
+import { expressErrorHandler } from '../middleware/expressErrorHandler.js'
+import { handleRegistryEvents } from './registry/events.js'
+
+const router = Router()
+router.use(express.json())
+
+router.post('/registry/events', ...handleRegistryEvents)
+
+router.use(expressErrorHandler)
+
+export default router
