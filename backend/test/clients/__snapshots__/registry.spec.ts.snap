@@ -1,0 +1,488 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`clients > registry > deleteManifest > success using digest reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/sha256:digest",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "method": "DELETE",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > deleteManifest > success using tag reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/tag",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "method": "DELETE",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > doesLayerExist > success false 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/blobs/digest",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "method": "HEAD",
+      "signal": {
+        "aborted": true,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > doesLayerExist > success true 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/blobs/digest",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "method": "HEAD",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getApiVersion > bad version 1`] = `
+[
+  [
+    "https://localhost:5000/v2/",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": true,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getApiVersion > success 1`] = `
+[
+  [
+    "https://localhost:5000/v2/",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getImageTagManifest > success Docker spec using tag reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/tag1",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getImageTagManifest > success OCI spec using tag reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/tag1",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getImageTagManifest > success OCI spec using tag reference 2`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/tag1",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getImageTagManifest > success using digest reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/sha256:digest",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getImageTagManifests > success image manifest 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/tag1",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getImageTagManifests > success manifest list 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/tag1",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getImageTagManifests > success using digest reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/sha256:digest",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > getRegistryLayerStream > success 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/blobs/sha256:digest1",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Accept": "application/vnd.docker.distribution.manifest.v2+json,application/vnd.oci.image.manifest.v1+json",
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > initialiseUpload > success 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/blobs/uploads/",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "method": "POST",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > listImageTags > success 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/tags/list",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > listImageTags > success multiple pages 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/tags/list",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+  [
+    "https://localhost:5000/http://example.com/v2/_catalog?n=20&last=b",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > listModelRepos > only returns model repos 1`] = `
+[
+  [
+    "https://localhost:5000/v2/_catalog?n=100",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > mountBlob > success 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/blobs/uploads/?from=modelId/image&mount=blob",
+    {
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+      },
+      "method": "POST",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > putManifest > success using digest reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/sha256:digest",
+    {
+      "body": "{}",
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+        "Content-Type": "application/vnd.docker.distribution.manifest.v2+json",
+        "name": "modelId/image",
+        "reference": "sha256:digest",
+      },
+      "method": "PUT",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > putManifest > success using tag reference 1`] = `
+[
+  [
+    "https://localhost:5000/v2/modelId/image/manifests/tag",
+    {
+      "body": null,
+      "dispatcher": "mock agent",
+      "headers": {
+        "Authorization": "Bearer token",
+        "Content-Type": "",
+        "name": "modelId/image",
+        "reference": "tag",
+      },
+      "method": "PUT",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+    },
+  ],
+]
+`;
+
+exports[`clients > registry > uploadLayerMonolithic > success 1`] = `
+[
+  [
+    "https://localhost:5000/v2/url&digest=digest",
+    {
+      "body": [MockFunction],
+      "dispatcher": "mock agent",
+      "duplex": "half",
+      "headers": {
+        "Authorization": "Bearer token",
+        "content-type": "application/octet-stream",
+      },
+      "method": "PUT",
+      "redirect": "error",
+      "signal": {
+        "aborted": false,
+        "addEventListener": [Function],
+        "onabort": null,
+        "removeEventListener": [Function],
+      },
+      "window": null,
+    },
+  ],
+]
+`;

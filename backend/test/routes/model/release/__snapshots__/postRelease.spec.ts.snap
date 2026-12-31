@@ -1,0 +1,37 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > release > postRelease > 200 > ok 1`] = `
+{
+  "release": {
+    "_id": "test",
+  },
+}
+`;
+
+exports[`routes > release > postRelease > 400 > no semver 1`] = `
+{
+  "error": {
+    "context": {
+      "errors": [
+        {
+          "code": "invalid_type",
+          "expected": "string",
+          "message": "Invalid input: expected string, received undefined",
+          "path": [
+            "body",
+            "semver",
+          ],
+        },
+      ],
+    },
+    "message": "Path: body.semver - Message: Invalid input: expected string, received undefined",
+    "name": "Bailo Error",
+  },
+}
+`;
+
+exports[`routes > release > postRelease > audit > expected call 1`] = `
+{
+  "_id": "test",
+}
+`;

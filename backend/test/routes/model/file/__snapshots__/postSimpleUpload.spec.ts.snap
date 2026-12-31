@@ -1,0 +1,37 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > model > file > postSimpleUpload > 200 > ok 1`] = `
+{
+  "file": {
+    "_id": "test",
+  },
+}
+`;
+
+exports[`routes > model > file > postSimpleUpload > 400 > no name 1`] = `
+{
+  "error": {
+    "context": {
+      "errors": [
+        {
+          "code": "invalid_type",
+          "expected": "string",
+          "message": "Invalid input: expected string, received undefined",
+          "path": [
+            "query",
+            "name",
+          ],
+        },
+      ],
+    },
+    "message": "Path: query.name - Message: Invalid input: expected string, received undefined",
+    "name": "Bailo Error",
+  },
+}
+`;
+
+exports[`routes > model > file > postSimpleUpload > audit > expected call 1`] = `
+{
+  "_id": "test",
+}
+`;

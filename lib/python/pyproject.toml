@@ -1,0 +1,86 @@
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "bailo"
+version = "3.13.1"
+authors = []
+description = "Simplifies interacting with Bailo programmatically"
+readme = "README.md"
+license = "Apache-2.0"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.26",
+    "semantic-version>=2.4",
+    "tqdm>=4.50",
+]
+
+[project.optional-dependencies]
+mlflow = [
+    "mlflow-skinny>=3",
+]
+
+[project.urls]
+Documentation = "https://github.com/gchq/bailo/tree/main#readme"
+Source = "https://github.com/gchq/bailo"
+Tracker = "https://github.com/gchq/bailo/issues"
+Changelog = "https://github.com/gchq/Bailo/blob/main/lib/python/CHANGELOG.md"
+
+[dependency-groups]
+test = [
+    "pre-commit>=4",
+    "pytest>=9",
+    "pytest-cov>=7",
+    "pytest-github-actions-annotate-failures>=0.4",
+    "pytest-mock>=3",
+    "requests-mock>=1.5",
+]
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+
+[tool.pyright]
+include = ["src"]
+exclude = [
+    "**/node_modules",
+    "**/__pycache__",
+]
+venvPath = "."
+venv = ".venv"
+
+reportMissingImports = true
+reportMissingTypeStubs = false
+
+pythonVersion = "3.11"
+pythonPlatform = "Linux"
+
+executionEnvironments = [
+  { root = "src" }
+]
+
+[tool.pytest.ini_options]
+addopts = "--cov-report xml:coverage.xml --cov src --cov-fail-under 0 --cov-append -m 'not (integration or mlflow)'"
+pythonpath = [
+  "src"
+]
+testpaths = "tests"
+junit_family = "xunit2"
+markers = [
+    "integration: marks as integration test",
+    "mlflow: marks as mlflow integration test",
+]

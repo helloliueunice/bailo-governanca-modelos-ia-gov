@@ -1,0 +1,45 @@
+{
+  "name": "Python 3.12 & Node.js 26",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "charliermarsh.ruff",
+        "davidanson.vscode-markdownlint",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "mongodb.mongodb-vscode",
+        "ms-azuretools.vscode-containers",
+        "ms-python.debugpy",
+        "ms-python.python",
+        "ms-python.vscode-python-envs",
+        "ms-toolsai.jupyter",
+        "njpwerner.autodocstring",
+        "ryanluker.vscode-coverage-gutters",
+        "streetsidesoftware.code-spell-checker",
+        "streetsidesoftware.code-spell-checker-british-english",
+        "tamasfe.even-better-toml",
+        "timonwong.shellcheck",
+        "vitest.explorer"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/bin/python3.12"
+      }
+    }
+  },
+  "postCreateCommand": "npm install",
+  "remoteUser": "user",
+
+  // Mount Docker socket from host
+  "mounts": ["source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"],
+
+  // Give permissions to use docker group
+  "runArgs": ["--group-add", "docker"],
+
+  // Install docker + docker compose inside container
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  }
+}

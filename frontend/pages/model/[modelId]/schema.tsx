@@ -1,0 +1,26 @@
+import { useGetModel } from 'actions/entry'
+import { useRouter } from 'next/router'
+import Loading from 'src/common/Loading'
+import Title from 'src/common/Title'
+import ErrorWrapper from 'src/errors/ErrorWrapper'
+import SchemaSelect from 'src/schemas/SchemaSelect'
+import { SchemaKind } from 'types/types'
+
+export default function ModelSchema() {
+  const router = useRouter()
+  const { modelId }: { modelId?: string } = router.query
+
+  const { entry: model, isEntryLoading: isModelLoading, isEntryError: isModelError } = useGetModel(modelId)
+
+  if (isModelError) {
+    return <ErrorWrapper message={isModelError.info.message} />
+  }
+
+  return (
+    <>
+      <Title text='Select a schema' />
+      {isModelLoading && <Loading />}
+      {model && <SchemaSelect schemaKind={SchemaKind.MODEL} entry={model} />}
+    </>
+  )
+}

@@ -1,0 +1,122 @@
+import CompareArrows from '@mui/icons-material/CompareArrows'
+import PublishedWithChanges from '@mui/icons-material/PublishedWithChanges'
+import Schema from '@mui/icons-material/Schema'
+import SupervisorAccount from '@mui/icons-material/SupervisorAccount'
+import { Container, Divider, List, Paper, Stack, Typography } from '@mui/material'
+import { useRouter } from 'next/router'
+import { useContext, useEffect, useState } from 'react'
+import Forbidden from 'src/common/Forbidden'
+import SimpleListItemButton from 'src/common/SimpleListItemButton'
+import Title from 'src/common/Title'
+import CurrentUserContext from 'src/contexts/currentUserContext'
+import { t } from 'src/i18n'
+import ReviewRoleList from 'src/reviewRoles/ReviewRoleList'
+import SchemaCompare from 'src/schemas/SchemaCompare'
+import SchemaMigrationList from 'src/schemas/SchemaMigrationList'
+import SchemaTab from 'src/schemas/SchemaTab'
+import { hasSystemRole, PageRequiredRoles } from 'utils/roles'
+
+export const AdminSection = {
+  SCHEMA_LIST: 'schema-list',
+  COMPARE: 'compare',
+  MIGRATION: 'migration',
+  ROLES: 'roles',
+} as const
+
+export type AdminSectionKeys = (typeof AdminSection)[keyof typeof AdminSection]
+
+function isAdminSection(value: string | string[] | undefined): value is AdminSectionKeys {
+  return (
+    value === AdminSection.SCHEMA_LIST ||
+    value === AdminSection.COMPARE ||
+    value === AdminSection.MIGRATION ||
+    value === AdminSection.ROLES
+  )
+}
+
+export default function Admin() {
+  const router = useRouter()
+  const currentUser = useContext(CurrentUserContext)
+
+  const { section } = router.query
+
+  const [selectedSection, setSelectedSection] = useState<AdminSectionKeys>(
+    isAdminSection(section) ? section : AdminSection.SCHEMA_LIST,
+  )
+
+  useEffect(() => {
+    if (!selectedSection) {
+      router.replace({
+        query: { ...router.query, section: AdminSection.SCHEMA_LIST },
+      })
+    }
+  }, [section, router, selectedSection])
+
+  const handleListItemClick = (newSection: AdminSectionKeys) => {
+    setSelectedSection(newSection)
+    router.replace({
+      query: { ...router.query, section: newSection },
+    })
+  }
+
+  if (!hasSystemRole(currentUser, PageRequiredRoles.admin)) {
+    return <Forbidden errorMessage='Somente administradores podem ver esta página.' />
+  }
+
+  return (
+    <>
+      <Title text={t('adminPanel')} />
+      <Container maxWidth='xl'>
+        <Paper sx={{ p: 2 }}>
+          <Typography sx={{ fontWeight: 'bold', mb: 2 }} variant='h5' component='h1' color='primary'>
+            {t('adminPanel')}
+          </Typography>
+          <Divider />
+          <Stack direction={{ sm: 'column', md: 'row' }} divider={<Divider flexItem orientation='vertical' />}>
+            <List sx={{ width: '280px' }}>
+              <Typography variant='caption'>{t('schemas')}</Typography>
+              <SimpleListItemButton
+                selected={selectedSection === AdminSection.SCHEMA_LIST}
+                onClick={() => handleListItemClick(AdminSection.SCHEMA_LIST)}
+                icon={<Schema color={selectedSection === AdminSection.SCHEMA_LIST ? 'secondary' : 'inherit'} />}
+              >
+                {t('schemaList')}
+              </SimpleListItemButton>
+              <SimpleListItemButton
+                selected={selectedSection === AdminSection.COMPARE}
+                onClick={() => handleListItemClick(AdminSection.COMPARE)}
+                icon={<CompareArrows color={selectedSection === AdminSection.COMPARE ? 'secondary' : 'inherit'} />}
+              >
+                {t('schemaCompare')}
+              </SimpleListItemButton>
+              <SimpleListItemButton
+                selected={selectedSection === AdminSection.MIGRATION}
+                onClick={() => handleListItemClick(AdminSection.MIGRATION)}
+                icon={
+                  <PublishedWithChanges color={selectedSection === AdminSection.MIGRATION ? 'secondary' : 'inherit'} />
+                }
+              >
+                {t('schemaMigration')}
+              </SimpleListItemButton>
+              <Divider sx={{ mb: 2, mt: 1 }} />
+              <Typography variant='caption'>{t('review')}</Typography>
+              <SimpleListItemButton
+                selected={selectedSection === AdminSection.ROLES}
+                onClick={() => handleListItemClick(AdminSection.ROLES)}
+                icon={<SupervisorAccount color={selectedSection === AdminSection.ROLES ? 'secondary' : 'inherit'} />}
+              >
+                {t('roles')}
+              </SimpleListItemButton>
+            </List>
+            <Container>
+              {selectedSection === AdminSection.SCHEMA_LIST && <SchemaTab />}
+              {selectedSection === AdminSection.COMPARE && <SchemaCompare />}
+              {selectedSection === AdminSection.MIGRATION && <SchemaMigrationList />}
+              {selectedSection === AdminSection.ROLES && <ReviewRoleList />}
+            </Container>
+          </Stack>
+        </Paper>
+      </Container>
+    </>
+  )
+}

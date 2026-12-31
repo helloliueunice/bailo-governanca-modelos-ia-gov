@@ -1,0 +1,47 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > schema > postSchemaMigration > audit > expected call 1`] = `
+{
+  "description": undefined,
+  "draft": undefined,
+  "name": "Supra abstergo temporibus speciosus aufero.",
+  "questionMigrations": [
+    {
+      "id": "Capio vindico laboriosam templum canto curtus cruentus.",
+      "kind": "delete",
+      "propertyType": "Cumque ultra vulgivagus clementia cribro subnecto consuasor.",
+      "sourcePath": "Statua acsi canis tabgo.",
+      "targetPath": undefined,
+    },
+    {
+      "id": "Conscendo deorsum administratio.",
+      "kind": "delete",
+      "propertyType": "Audax audentia confido damnatio aestus repellat adsum.",
+      "sourcePath": "Ter alo adfero caveo antea capio statim denique.",
+      "targetPath": undefined,
+    },
+  ],
+  "sourceSchema": "Arx verbum communis subseco cena earum atrocitas delibero deduco crustulum.",
+  "targetSchema": "Depromo surculus textus consequuntur verbera summisse velit curia delibero.",
+}
+`;
+
+exports[`routes > schema > postSchemaMigration > successfully stores the schema migration 1`] = `
+{
+  "schemaMigration": {
+    "description": "Tabella ancilla creptio quisquam ante vorago decipio testimonium thalassinus contra.",
+    "name": "Articulus chirographum degenero commemoro eaque.",
+    "questionMigrations": [
+      {
+        "id": "Dolore accendo suus vulgo ascisco antepono corrupti.",
+        "kind": "delete",
+        "propertyType": "Vigor voluptate deprecator.",
+        "sourcePath": "Corporis adsum testimonium.",
+        "targetPath": "Deprecator voluptas tubineus pel magni vulpes caterva accedo.",
+      },
+    ],
+    "sourceSchema": "Nulla temporibus audeo civis spargo desidero.",
+    "targetSchema": "Cupiditate avarus exercitationem tristis.",
+  },
+}
+`;

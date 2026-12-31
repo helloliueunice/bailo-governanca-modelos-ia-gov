@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > accessRequest > patchAccessRequest > 200 > ok 1`] = `
+{
+  "accessRequest": {
+    "_id": "test",
+  },
+}
+`;
+
+exports[`routes > accessRequest > patchAccessRequest > 400 > no name 1`] = `
+{
+  "error": {
+    "context": {
+      "errors": [
+        {
+          "code": "invalid_type",
+          "expected": "string",
+          "message": "Invalid input: expected string, received undefined",
+          "path": [
+            "body",
+            "metadata",
+            "overview",
+            "name",
+          ],
+        },
+      ],
+    },
+    "message": "Path: body.metadata.overview.name - Message: Invalid input: expected string, received undefined",
+    "name": "Bailo Error",
+  },
+}
+`;
+
+exports[`routes > accessRequest > patchAccessRequest > audit > expected call 1`] = `
+{
+  "_id": "test",
+}
+`;

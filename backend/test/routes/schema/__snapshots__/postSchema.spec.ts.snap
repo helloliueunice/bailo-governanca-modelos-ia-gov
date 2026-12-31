@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`routes > schema > postSchema > audit > expected call 1`] = `
+{
+  "description": "Test schema description",
+  "id": "test-schema",
+  "jsonSchema": {},
+  "kind": "model",
+  "name": "Test Schema",
+  "reviewRoles": [
+    "reviewer",
+  ],
+}
+`;
+
+exports[`routes > schema > postSchema > successfully stores the schema 1`] = `
+{
+  "schema": {
+    "description": "Test schema description",
+    "id": "test-schema",
+    "jsonSchema": {},
+    "kind": "model",
+    "name": "Test Schema",
+    "reviewRoles": [
+      "reviewer",
+    ],
+  },
+}
+`;

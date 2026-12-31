@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "es6",
+    "types": ["cypress", "cypress-axe", "node"]
+  },
+  "include": ["**/*.ts"]
+}

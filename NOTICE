@@ -1,0 +1,13 @@
+Bailo
+Copyright 2021 GCHQ
+
+This product includes software developed by GCHQ (https://github.com/gchq/Bailo).
+The original Bailo project is licensed under the Apache License, Version 2.0.
+Crown Copyright notices and GCHQ credits from the upstream project are retained.
+
+This repository is a Brazilian Portuguese (pt-BR) adaptation of gchq/Bailo for
+AI model governance in Brazilian public administration (BBSIA / LIIA-Enap).
+The adaptation does not replace or remove the original Apache-2.0 licence or
+the upstream copyright notices.
+
+See LICENSE, LICENSE.txt, README.md and README_pt-BR.md for details.
